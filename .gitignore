@@ -1,0 +1,58 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Airflow configuration and logs
+config/airflow.cfg
+logs/
+airflow.db
+
+# Local data
+**/data/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE settings
+.vscode/
+
+# Credentials
+*.pem
+*.key
+# Virtual environments
+.venv/
+venv/
+
+# Backup files
+backups/
+
+# Airflow generated files
+airflow.cfg
+*.pid
+
+# Python packaging
+dist/
+build/
+*.egg-info/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local secrets
+*.secret
+
+# Additional secret protection
+*.token
+*.credentials
+secrets/
+
+# IDE and editor files
+.idea/
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
