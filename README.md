@@ -1,488 +1,245 @@
-\# Banking Fraud Analytics Platform
+# 🏦 Banking Fraud Analytics – End-to-End Data Engineering Pipeline
 
+![AWS](https://img.shields.io/badge/AWS-Cloud-orange)
+![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-Orchestration-017CEE)
+![Databricks](https://img.shields.io/badge/Databricks-Data%20Engineering-red)
+![PySpark](https://img.shields.io/badge/PySpark-ETL-orange)
+![Delta Lake](https://img.shields.io/badge/Delta%20Lake-Storage-blue)
 
+## 🚀 Project Overview
 
-An end-to-end data engineering project that processes synthetic banking transactions using \*\*AWS, Databricks, PySpark, Delta Lake, and Apache Airflow\*\*. The platform uses an event-driven architecture to ingest transaction files from Amazon S3, process them through a Medallion architecture, and generate fraud analytics.
+Banking Fraud Analytics is an end-to-end Data Engineering project that processes synthetic financial transaction data and generates fraud-related analytical insights.
 
+The pipeline uses **Amazon S3, Amazon SQS, Apache Airflow, Databricks, PySpark, and Delta Lake** to automate data ingestion, transformation, and analytics.
 
+When a CSV file is uploaded to Amazon S3, an event notification sends a message to SQS. Airflow polls the queue and triggers Databricks jobs to process the data through the Bronze, Silver, and Gold layers.
 
-\## Project Overview
-
-
-
-This project demonstrates how a data engineering pipeline can process large-scale financial transaction data and generate insights to support fraud monitoring.
-
-
-
-When a CSV file is uploaded to Amazon S3, an S3 event notification sends a message to Amazon SQS. Apache Airflow polls the queue and orchestrates the Databricks jobs to process the data through Bronze, Silver, and Gold layers.
-
-
-
-\## Architecture
-
-
-
-```mermaid
-
-flowchart TD
-
-&#x20;   A\["PaySim Transaction Dataset"] --> B\["Amazon S3 - Raw"]
-
-&#x20;   B --> C\["S3 Event Notification"]
-
-&#x20;   C --> D\["Amazon SQS"]
-
-&#x20;   D --> E\["Apache Airflow"]
-
-&#x20;   E --> F\["Databricks - Bronze"]
-
-&#x20;   F --> G\["Databricks - Silver"]
-
-&#x20;   G --> H\["Databricks - Gold"]
-
-&#x20;   H --> I\["Delta Lake Tables"]
-
-&#x20;   I --> J\["Fraud Analytics and Dashboard"]
-
-```
-
-
-
-\## Technology Stack
-
-
-
-| Category | Technologies |
-
-|---|---|
-
-| Cloud | AWS |
-
-| Storage | Amazon S3 |
-
-| Messaging | Amazon SQS |
-
-| Data Processing | Databricks, PySpark |
-
-| Data Lake | Delta Lake |
-
-| Architecture | Medallion Architecture |
-
-| Orchestration | Apache Airflow |
-
-| Containerization | Docker, Docker Compose |
-
-| Analytics | Databricks SQL |
-
-
-
-\## Dataset
-
-
-
-The project uses the \*\*PaySim Synthetic Financial Dataset\*\*, which simulates mobile money transactions.
-
-
-
-\- Total transactions: 6,362,620
-
-\- Fraudulent transactions: 8,213
-
-\- Transaction types: CASH-IN, CASH-OUT, DEBIT, PAYMENT, TRANSFER
-
-
-
-The dataset is synthetic and does not contain actual customer banking transactions.
-
-
-
-\## Data Engineering Workflow
-
-
-
-\### 1. Data Ingestion
-
-
-
-\- Upload transaction CSV files to Amazon S3.
-
-\- Store incoming files in the Raw layer.
-
-\- Configure S3 Event Notifications to detect new CSV uploads.
-
-\- Send event messages to Amazon SQS.
-
-
-
-\### 2. Workflow Orchestration
-
-
-
-Apache Airflow monitors the SQS queue and triggers the processing pipeline.
-
-
-
-The DAG:
-
-\- Receives and validates S3 event messages.
-
-\- Extracts the uploaded file location.
-
-\- Triggers Databricks jobs.
-
-\- Waits for each processing stage to complete.
-
-\- Deletes the SQS message only after successful processing.
-
-
-
-\### 3. Medallion Architecture
-
-
-
-\*\*Bronze Layer\*\*
-
-\- Reads raw CSV transaction data.
-
-\- Stores ingested data in Delta format.
-
-
-
-\*\*Silver Layer\*\*
-
-\- Cleans and transforms transaction data.
-
-\- Applies data quality checks.
-
-\- Prepares data for analytics.
-
-
-
-\*\*Gold Layer\*\*
-
-\- Generates aggregated fraud analytics.
-
-\- Creates business-level analytical tables.
-
-
-
-\### 4. Fraud Analytics
-
-
-
-The Gold layer contains analytical tables for:
-
-
-
-\- Overall fraud summary
-
-\- Fraud by transaction type
-
-\- Hourly fraud trends
-
-\- High-value transactions
-
-\- Top fraud accounts
-
-
-
-The project uses rule-based analytics and aggregations. It does not currently implement a trained machine learning model.
-
-
-
-\## Screenshots
-
-
-
-\### AWS S3 Data Lake
-
-
-
-!\[AWS S3 Data Lake](screenshots/aws\_s3\_data\_lake.png)
-
-
-
-\### AWS SQS Configuration
-
-
-
-!\[AWS SQS Configuration](screenshots/aws\_sqs\_configuration.png)
-
-
-
-\### Databricks Medallion Pipeline
-
-
-
-!\[Databricks Medallion Pipeline](screenshots/databricks\_medallion\_pipeline.png)
-
-
-
-\### Airflow Successful DAG Run
-
-
-
-!\[Airflow Successful DAG Run](screenshots/airflow\_successful\_dag\_run.png)
-
-
-
-\## Project Structure
-
-
+## 🏗️ Architecture
 
 ```text
-
-banking-fraud-analytics-data/
-
-│
-
-├── dags/
-
-│   └── banking-fraud/
-
-│       └── banking\_fraud\_dag.py
-
-│
-
-├── screenshots/
-
-│   ├── airflow\_successful\_dag\_run.png
-
-│   ├── aws\_s3\_data\_lake.png
-
-│   ├── aws\_sqs\_configuration.png
-
-│   └── databricks\_medallion\_pipeline.png
-
-│
-
-├── .env.example
-
-├── .gitignore
-
-├── docker-compose.yaml
-
-└── README.md
-
+       PaySim Transaction Dataset
+                  |
+                  ▼
+              Amazon S3
+               Raw Data
+                  |
+                  ▼
+          S3 Event Notification
+                  |
+                  ▼
+              Amazon SQS
+                  |
+                  ▼
+            Apache Airflow
+             Orchestration
+                  |
+                  ▼
+          Databricks Bronze
+                  |
+                  ▼
+          Databricks Silver
+                  |
+                  ▼
+           Databricks Gold
+                  |
+                  ▼
+              Delta Lake
+                  |
+                  ▼
+           Fraud Analytics
 ```
 
+## 📸 Project Screenshots
 
+### Apache Airflow – Successful DAG Execution
+![Airflow Successful DAG Run](screenshots/airflow_successful_dag_run.png)
 
-Databricks notebooks and SQL analytics are maintained in the Databricks workspace and are not currently included in this repository.
+### Amazon S3 – Data Lake Structure
+![Amazon S3 Data Lake](screenshots/aws_s3_data_lake.png)
 
+### Amazon SQS – Event Notification Configuration
+![Amazon SQS Configuration](screenshots/aws_sqs_configuration.png)
 
+### Databricks – Medallion Pipeline
+![Databricks Medallion Pipeline](screenshots/databricks_medallion_pipeline.png)
 
-\## Setup and Configuration
+## ☁️ Technologies Used
 
+| Technology | Purpose |
+|---|---|
+| Amazon S3 | Cloud data lake |
+| Amazon SQS | Event messaging |
+| AWS IAM | Access management |
+| S3 Event Notifications | Detect new file uploads |
+| Apache Airflow | Workflow orchestration |
+| Databricks | Data processing |
+| PySpark | ETL transformations |
+| Delta Lake | Data storage |
+| Docker | Airflow environment |
+| SQL | Fraud analytics |
 
+## 🥉 Medallion Architecture
 
-\### Prerequisites
+The project follows the Bronze–Silver–Gold architecture.
 
+**Bronze Layer**
+- Ingests raw PaySim transaction data.
+- Stores data in Delta format.
+- Tracks source file information.
 
+**Silver Layer**
+- Cleans and transforms transaction data.
+- Performs data quality checks.
+- Prepares structured data for analytics.
 
-\- Docker Desktop
+**Gold Layer**
 
-\- Docker Compose
+Generates five analytical datasets:
 
-\- AWS account
+1. Fraud Summary
+2. Fraud by Transaction Type
+3. Hourly Fraud Trends
+4. High-Value Transactions
+5. Top Fraud Accounts
 
-\- Databricks workspace
+## 🔄 Pipeline Workflow
 
-\- Amazon S3 bucket
+1. Upload a transaction CSV file to Amazon S3.
+2. S3 Event Notification sends an event to Amazon SQS.
+3. Airflow polls SQS and validates the incoming event.
+4. Airflow triggers the Databricks Bronze job.
+5. Silver job cleans and transforms the data.
+6. Gold job generates fraud analytics.
+7. Airflow deletes the SQS message after successful processing.
 
-\- Amazon SQS queue
+An SQS Dead Letter Queue (DLQ) is configured to handle repeatedly failed messages.
 
+## 📊 Dataset & Analytics
 
+**Dataset:** PaySim Synthetic Mobile Money Transactions
 
-\### 1. Clone the Repository
+| Metric | Value |
+|---|---:|
+| Total Transactions | 6,362,620 |
+| Fraudulent Transactions | 8,213 |
+| Fraud Percentage | 0.129% |
 
+**Analytics generated:**
+- Overall fraud summary
+- Fraud distribution by transaction type
+- Hourly fraud trends
+- High-value transactions
+- Top fraud accounts
 
+*Note: PaySim is a synthetic dataset. This project implements rule-based fraud analytics and SQL aggregations, not a trained machine learning model.*
+
+## 🎯 Key Features
+
+- Event-driven data ingestion using S3 and SQS.
+- Automated pipeline orchestration using Airflow.
+- Databricks job execution through REST API.
+- Bronze, Silver, and Gold data architecture.
+- Distributed processing using PySpark.
+- Delta Lake storage.
+- SQS Dead Letter Queue configuration.
+- Message deletion after successful processing.
+
+## 📁 Project Structure
+
+```text
+banking-fraud-analytics/
+│
+├── dags/
+│   └── banking-fraud/
+│       └── banking_fraud_dag.py
+│
+├── screenshots/
+│   ├── airflow_successful_dag_run.png
+│   ├── aws_s3_data_lake.png
+│   ├── aws_sqs_configuration.png
+│   └── databricks_medallion_pipeline.png
+│
+├── .env.example
+├── .gitignore
+├── docker-compose.yaml
+└── README.md
+```
+
+*Note: Databricks notebooks and SQL analytics are maintained in the Databricks workspace and are not included in this repository.*
+
+## ⚙️ Setup Instructions
+
+**Prerequisites:** Python, Docker Desktop, Git, AWS account, and Databricks workspace.
+
+**1. Clone the repository**
 
 ```bash
+git clone https://github.com/chaitanyagurav59-byte/banking-fraud-analytics.git
 
-git clone YOUR\_GITHUB\_REPOSITORY\_URL
-
-cd banking-fraud-analytics-data
-
+cd banking-fraud-analytics
 ```
 
-
-
-\### 2. Configure Environment Variables
-
-
-
-Create your local `.env` file using the example:
-
-
+**2. Create your environment file**
 
 ```powershell
-
 Copy-Item .env.example .env
-
 ```
 
+Configure your Databricks credentials, job IDs, AWS region, SQS queue URL, and S3 bucket details in `.env`.
 
-
-Update `.env` with your own values:
-
-
-
-\- Databricks workspace URL and access token
-
-\- Bronze, Silver, and Gold Databricks Job IDs
-
-\- AWS region
-
-\- SQS queue URL
-
-\- S3 bucket name
-
-\- S3 input prefix
-
-
-
-Never commit your actual `.env` file or credentials to GitHub.
-
-
-
-\### 3. Configure AWS Connection in Airflow
-
-
+**3. Configure the AWS connection in Airflow**
 
 Create an Airflow connection with:
 
+- Connection ID: `aws_default`
+- Connection Type: Amazon Web Services
+- AWS credentials and region: `ap-south-1`
 
-
-\- Connection ID: `aws\_default`
-
-\- Connection Type: Amazon Web Services
-
-\- AWS credentials: your own IAM access key and secret key
-
-\- Region: your AWS region
-
-
-
-Ensure the IAM user has the required permissions to receive, inspect, delete, and manage visibility of messages in the configured SQS queues.
-
-
-
-\### 4. Start Airflow
-
-
-
-Initialize the Airflow environment:
-
-
+**4. Start Airflow**
 
 ```bash
-
 docker compose up airflow-init
-
-```
-
-
-
-Start the services:
-
-
-
-```bash
-
 docker compose up -d
-
 ```
 
+Access Airflow at `http://localhost:8080`.
 
+Upload a CSV file to the configured S3 input prefix to trigger the pipeline.
 
-Access the Airflow UI at:
+**Security:** Never commit `.env` files, AWS credentials, or Databricks tokens to GitHub.
 
+## 📚 Skills Demonstrated
 
+- Python and PySpark
+- SQL and ETL development
+- Amazon S3 and Amazon SQS
+- AWS IAM and Event Notifications
+- Apache Airflow
+- Databricks and Delta Lake
+- Medallion Architecture
+- Docker and Git
 
-```text
+## 📊 Project Outcome
 
-http://localhost:8080
+Successfully built and tested an event-driven Data Engineering pipeline.
 
-```
+The end-to-end test confirmed that an S3 file upload triggered Airflow, all five DAG tasks completed successfully, Databricks processed the data through Bronze, Silver, and Gold, and the SQS message was deleted after successful completion.
 
+## 🚀 Future Improvements
 
+- Machine learning-based fraud detection.
+- Automated data quality monitoring.
+- CI/CD using GitHub Actions.
+- Improved pipeline monitoring and alerting.
 
-Make sure your Databricks jobs, AWS resources, and Airflow connection are configured before triggering the pipeline.
+## 👨‍💻 Author
 
+**Chaitanya Gurav**
 
+- GitHub: [chaitanyagurav59-byte](https://github.com/chaitanyagurav59-byte)
+- Project: [Banking Fraud Analytics](https://github.com/chaitanyagurav59-byte/banking-fraud-analytics)
 
-\## Key Features
+---
 
-
-
-\- Event-driven data ingestion using S3 Event Notifications.
-
-\- SQS-based event messaging.
-
-\- Automated workflow orchestration with Apache Airflow.
-
-\- Distributed data processing using Databricks and PySpark.
-
-\- Bronze, Silver, and Gold data layers.
-
-\- Delta Lake storage.
-
-\- Rule-based fraud analytics.
-
-\- SQS message deletion after successful pipeline execution.
-
-\- Docker-based Airflow environment.
-
-
-
-\## Future Improvements
-
-
-
-\- Add machine learning-based fraud detection.
-
-\- Implement data quality monitoring and alerting.
-
-\- Improve pipeline observability and failure recovery.
-
-\- Add automated testing and CI/CD.
-
-\- Extend analytics with additional fraud detection rules.
-
-
-
-\## Project Outcome
-
-
-
-Successfully implemented and tested an end-to-end event-driven pipeline:
-
-
-
-\*\*Amazon S3 → SQS → Apache Airflow → Databricks → Delta Lake → Gold Analytics\*\*
-
-
-
-The end-to-end test confirmed that an uploaded CSV file triggered the Airflow workflow, completed Bronze, Silver, and Gold processing, and resulted in successful SQS message deletion.
-
-
-
-\## Author
-
-
-
-\*\*Chaitanya Gurav\*\*
-
-
-
-GitHub: \[chaitanyagurav59-byte](https://github.com/chaitanyagurav59-byte)
-
-
-
-\---
-
-
-
-\*This project was developed as a hands-on demonstration of cloud data engineering, distributed processing, workflow orchestration, and analytical data pipelines.\*
-
+**Banking Fraud Analytics – Turning Transaction Data into Fraud Insights! 🏦**
